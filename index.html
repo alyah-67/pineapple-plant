@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application of Derivatives in Pineapple Plant Growth Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #0b1528, #030712);
+            color: #f3f4f6;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 12px 40px 0 rgba(59, 130, 246, 0.1);
+        }
+        .math-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom styled slider tracks */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+            height: 6px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #60a5fa;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-8">
+
+    <header class="max-w-7xl mx-auto mb-8 animate-fade-in">
+        <div class="glass-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-l-blue-500">
+            <div>
+                <span class="text-xs font-semibold tracking-wider text-blue-400 uppercase bg-blue-500/10 px-3 py-1 rounded-full">
+                    Agro Product Technology • Calculus Application
+                </span>
+                <h1 class="text-2xl md:text-4xl font-bold mt-3 text-white tracking-tight">
+                    Pineapple Plant Growth Analysis
+                </h1>
+                <p class="text-slate-400 text-sm md:text-base mt-1">
+                    Modeling <em>Ananas comosus</em> (MD2 Variety) growth rates using the Logistic Growth Function & First/Second Derivatives.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                <i class="fa-solid fa-graduation-cap text-2xl text-blue-400"></i>
+                <div class="text-right">
+                    <p class="text-xs text-slate-400 font-medium">Academic Dashboard</p>
+                    <p class="text-sm font-semibold text-slate-200">Universiti Malaysia</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="space-y-6 lg:col-span-1">
+            
+            <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-blue-400"></i> Biological Parameters
+                </h2>
+                <p class="text-xs text-slate-400 mb-6">Adjust variables based on soil quality, fertilizer type, and Malaysian climate conditions.</p>
+                
+                <div class="space-y-5">
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-slate-300 font-medium">Carrying Capacity (<span class="math-font text-blue-400">K</span>)</span>
+                            <span class="math-font font-bold text-white" id="valK">120 cm</span>
+                        </div>
+                        <input type="range" id="paramK" min="80" max="160" value="120" class="w-full">
+                        <span class="text-[11px] text-slate-500 block mt-1">Maximum theoretical height of MD2 pineapple crop.</span>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-slate-300 font-medium">Intrinsic Growth Rate (<span class="math-font text-blue-400">r</span>)</span>
+                            <span class="math-font font-bold text-white" id="valR">0.025</span>
+                        </div>
+                        <input type="range" id="paramR" min="0.010" max="0.050" step="0.001" value="0.025" class="w-full">
+                        <span class="text-[11px] text-slate-500 block mt-1">Accelerated by Nitrogen-rich fertilizer regimens.</span>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-slate-300 font-medium">Initial Suckers Height (<span class="math-font text-blue-400">P₀</span>)</span>
+                            <span class="math-font font-bold text-white" id="valP0">15 cm</span>
+                        </div>
+                        <input type="range" id="paramP0" min="5" max="30" value="15" class="w-full">
+                        <span class="text-[11px] text-slate-500 block mt-1">Height of sucker/slip vegetative planting material at Day 0.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 bg-gradient-to-br from-slate-900/60 to-blue-950/20">
+                <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-emerald-400"></i> Mathematical Insights
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                        <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block">Inflection Point ($f''(x) = 0$)</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-2xl font-bold text-emerald-400 math-font" id="calcInflectionDay">0</span>
+                            <span class="text-sm text-slate-300">Days</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">
+                            Maximum growth velocity occurs exactly here. The vegetative growth shifts from acceleration to deceleration.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                        <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block">Max Growth Rate ($\max f'(x)$)</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-2xl font-bold text-blue-400 math-font" id="calcMaxRate">0</span>
+                            <span class="text-sm text-slate-300">cm / day</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">
+                            Peak physiological efficiency where cell division and elongation is at its maximum absolute velocity.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Dynamic Growth & Derivative Curves</h2>
+                        <p class="text-xs text-slate-400">Click anywhere along the grid or curves to evaluate local derivatives instantaneously.</p>
+                    </div>
+                    <div class="flex gap-3 text-xs">
+                        <span class="flex items-center gap-1.5 text-blue-400 font-medium">
+                            <span class="w-3 h-1.5 bg-blue-500 rounded-sm inline-block"></span> $f(x)$ Height
+                        </span>
+                        <span class="flex items-center gap-1.5 text-amber-400 font-medium">
+                            <span class="w-3 h-1.5 bg-amber-500 rounded-sm inline-block"></span> $f'(x)$ Rate
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-[320px] md:h-[400px]">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <div id="inspectorCard" class="glass-card rounded-2xl p-6 border-l-4 border-l-amber-500 bg-amber-950/10 hidden">
+                <h3 class="text-sm font-semibold tracking-wider text-amber-400 uppercase mb-3">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Real-Time Calculus Inspector
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="bg-slate-900/50 p-3 rounded-lg">
+                        <span class="text-xs text-slate-400 block">Time Context:</span>
+                        <span class="font-bold text-white math-font" id="inspectDay">Day -</span>
+                        <span class="text-xs text-slate-400 block mt-1" id="inspectMonth">Approx. Month -</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-lg">
+                        <span class="text-xs text-slate-400 block">Absolute Height $f(x)$:</span>
+                        <span class="font-bold text-blue-400 math-font" id="inspectHeight">- cm</span>
+                        <span class="text-xs text-slate-400 block mt-1">Total accumulated plant structure.</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-lg">
+                        <span class="text-xs text-slate-400 block">Instantaneous Growth Rate $f'(x)$:</span>
+                        <span class="font-bold text-amber-400 math-font" id="inspectRate">- cm/day</span>
+                        <span class="text-xs text-slate-400 block mt-1" id="inspectExplanation">Select a point to run calculations.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <section class="max-w-7xl mx-auto mt-12 grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+        
+        <div class="glass-card rounded-2xl p-6 md:p-8 space-y-6">
+            <h2 class="text-2xl font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-3">
+                <i class="fa-solid fa-book-bookmark text-blue-400"></i> Mathematical Foundations
+            </h2>
+            
+            <div>
+                <h3 class="text-lg font-semibold text-blue-300 mb-2">The Logistic Growth Function</h3>
+                <p class="text-slate-300 text-sm leading-relaxed mb-3">
+                    Pineapple vegetative plant growth doesn't scale infinitely. Environmental caps (space, nutrients, solar capture efficiency) bound the crop. We model this utilizing the standard biological logistic equation:
+                </p>
+                <div class="bg-slate-950/80 p-4 rounded-xl text-center my-4 border border-slate-800 math-font text-blue-400 text-sm md:text-base">
+                    $$f(x) = \frac{K}{1 + \left(\frac{K - P_0}{P_0}\right)e^{-rx}}$$
+                </div>
+                <p class="text-slate-400 text-xs">
+                    Where <span class="text-white font-semibold">K</span> is carrying capacity, <span class="text-white font-semibold">P₀</span> is initial sucker height, and <span class="text-white font-semibold">r</span> is growth coefficient.
+                </p>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-semibold text-amber-300 mb-2">The First Derivative ($f'(x)$)</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    By applying the Quotient Rule and Chain Rule to $f(x)$, we calculate the **instantaneous growth velocity** at any given day. This explicitly represents how many centimeters the pineapple plant is growing per single day:
+                </p>
+                <div class="bg-slate-950/80 p-4 rounded-xl text-center my-3 border border-slate-800 math-font text-amber-400 text-xs md:text-sm">
+                    $$f'(x) = \frac{K \cdot \left(\frac{K - P_0}{P_0}\right) \cdot r \cdot e^{-rx}}{\left[1 + \left(\frac{K - P_0}{P_0}\right)e^{-rx}\right]^2}$$
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 space-y-6">
+            <h2 class="text-2xl font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-3">
+                <i class="fa-solid fa-seedling text-emerald-400"></i> Agronomic & Production Sync
+            </h2>
+
+            <div class="space-y-4">
+                <div class="flex gap-4 items-start">
+                    <div class="bg-blue-500/10 p-2.5 rounded-lg text-blue-400 mt-1">
+                        <i class="fa-solid fa-calculator text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-semibold text-slate-200">Locating the Inflection Point ($f''(x) = 0$)</h4>
+                        <p class="text-slate-400 text-sm mt-1">
+                            Setting the second derivative to zero reveals the exact day growth acceleration stops. Agronomists look for this point to finalize mandatory field maintenance, as the plant shifts energy from rapid stalk lengthening to structural preparation for flower induction (forcing).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 items-start">
+                    <div class="bg-amber-500/10 p-2.5 rounded-lg text-amber-400 mt-1">
+                        <i class="fa-solid fa-droplet text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-semibold text-slate-200">Malaysian Environmental & Field Realities</h4>
+                        <p class="text-slate-400 text-sm mt-1">
+                            In places like Johor (Simpang Renggam) and Sarawak, peat soil management directly affects parameters like <span class="text-emerald-400 font-mono">r</span> and <span class="text-emerald-400 font-mono">K</span>. High soil moisture retention and optimized NPK fertilizer application shifts the inflection point earlier, maximizing growth turnaround timelines.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 items-start">
+                    <div class="bg-purple-500/10 p-2.5 rounded-lg text-purple-400 mt-1">
+                        <i class="fa-solid fa-calendar-check text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-semibold text-slate-200">Optimal Forcing & Harvest Windows</h4>
+                        <p class="text-slate-400 text-sm mt-1">
+                            Hormone forcing applications (using ethephon) are typically performed once the derivative curve begins to flatten near asymptote <span class="math-font text-purple-300">K</span> (around Day 250-300), signaling that structural crop volume is mature enough to safely sustain heavy commercial pineapple fruit weight.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="max-w-7xl mx-auto border-t border-slate-800 pt-6 pb-12 text-center text-xs text-slate-500 space-y-2">
+        <p><i class="fa-solid fa-code"></i> Developed with vanilla modern web standards for highly efficient browser rendering.</p>
+        <p>Reference Data: Malaysian Pineapple Industry Board (LPNM) Standard MD2 Growth Blueprints.</p>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const sliderK = document.getElementById('paramK');
+        const sliderR = document.getElementById('paramR');
+        const sliderP0 = document.getElementById('paramP0');
+
+        const valK = document.getElementById('valK');
+        const valR = document.getElementById('valR');
+        const valP0 = document.getElementById('valP0');
+
+        const calcInflectionDay = document.getElementById('calcInflectionDay');
+        const calcMaxRate = document.getElementById('calcMaxRate');
+
+        const inspectorCard = document.getElementById('inspectorCard');
+        const inspectDay = document.getElementById('inspectDay');
+        const inspectMonth = document.getElementById('inspectMonth');
+        const inspectHeight = document.getElementById('inspectHeight');
+        const inspectRate = document.getElementById('inspectRate');
+        const inspectExplanation = document.getElementById('inspectExplanation');
+
+        let chartInstance = null;
+
+        // Math Formulas
+        function calculateLogistic(x, K, r, P0) {
+            const A = (K - P0) / P0;
+            return K / (1 + A * Math.exp(-r * x));
+        }
+
+        function calculateDerivative(x, K, r, P0) {
+            const A = (K - P0) / P0;
+            const expTerm = Math.exp(-r * x);
+            const denominator = 1 + A * expTerm;
+            return (K * A * r * expTerm) / (denominator * denominator);
+        }
+
+        // Generate Dataset Array for Charts (0 to 360 days of cultivation tracking)
+        function generateData() {
+            const K = parseFloat(sliderK.value);
+            const r = parseFloat(sliderR.value);
+            const P0 = parseFloat(sliderP0.value);
+
+            const labels = [];
+            const growthData = [];
+            const derivativeData = [];
+
+            for (let day = 0; day <= 360; day += 5) {
+                labels.push(day);
+                growthData.push(calculateLogistic(day, K, r, P0));
+                derivativeData.push(calculateDerivative(day, K, r, P0));
+            }
+
+            // Theoretical Calculations
+            const A = (K - P0) / P0;
+            const inflectionDay = Math.log(A) / r;
+            const maxGrowthRate = (K * r) / 4;
+
+            return { labels, growthData, derivativeData, inflectionDay, maxGrowthRate };
+        }
+
+        // Update Text Elements across the Interface
+        function updateUI() {
+            valK.textContent = `${sliderK.value} cm`;
+            valR.textContent = sliderR.value;
+            valP0.textContent = `${sliderP0.value} cm`;
+
+            const data = generateData();
+            calcInflectionDay.textContent = Math.round(data.inflectionDay);
+            calcMaxRate.textContent = data.maxGrowthRate.toFixed(3);
+
+            // Re-render chart data lines smoothly
+            if (chartInstance) {
+                chartInstance.data.labels = data.labels;
+                chartInstance.data.datasets[0].data = data.growthData;
+                chartInstance.data.datasets[1].data = data.derivativeData;
+                chartInstance.update('none'); // Update without full layout resetting animations
+            }
+        }
+
+        // Render Graph Canvas configuration using Chart.js framework
+        function initChart() {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            const data = generateData();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Plant Height f(x) (cm)',
+                            data: data.growthData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                            borderWidth: 3,
+                            yAxisID: 'yHeight',
+                            tension: 0.2,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            fill: true
+                        },
+                        {
+                            label: "Growth Velocity f'(x) (cm/day)",
+                            data: data.derivativeData,
+                            borderColor: '#f59e0b',
+                            borderDash: [5, 5],
+                            borderWidth: 2.5,
+                            yAxisID: 'yRate',
+                            tension: 0.2,
+                            pointRadius: 0,
+                            pointHoverRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { display: false } // Managed through modern HTML elements above
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans' } },
+                            title: { display: true, text: 'Days Since Planting', color: '#94a3b8' }
+                        },
+                        yHeight: {
+                            type: 'linear',
+                            position: 'left',
+                            grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                            ticks: { color: '#3b82f6' },
+                            title: { display: true, text: 'Total Height (cm)', color: '#3b82f6' }
+                        },
+                        yRate: {
+                            type: 'linear',
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#f59e0b' },
+                            title: { display: true, text: 'Velocity (cm / Day)', color: '#f59e0b' }
+                        }
+                    },
+                    onClick: (e, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            const day = chartInstance.data.labels[index];
+                            const height = chartInstance.data.datasets[0].data[index];
+                            const rate = chartInstance.data.datasets[1].data[index];
+                            
+                            showPointAnalysis(day, height, rate);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Logic to construct context descriptive insights for clicked chart index points
+        function showPointAnalysis(day, height, rate) {
+            inspectorCard.classList.remove('hidden');
+            inspectDay.textContent = `Day ${day}`;
+            
+            const approxMonth = (day / 30).toFixed(1);
+            inspectMonth.textContent = `~ Month ${approxMonth} of growth cycle`;
+            
+            inspectHeight.textContent = `${height.toFixed(1)} cm`;
+            inspectRate.textContent = `${rate.toFixed(3)} cm/day`;
+
+            const currentK = parseFloat(sliderK.value);
+            const halfWay = currentK / 2;
+
+            if (height < halfWay * 0.7) {
+                inspectExplanation.textContent = "Early rapid vegetative expansion phase. The derivative is accelerating.";
+            } else if (Math.abs(height - halfWay) < currentK * 0.1) {
+                inspectExplanation.textContent = "Inflection area reached. Maximum resource metabolic processing speed.";
+            } else if (height >= currentK * 0.92) {
+                inspectExplanation.textContent = "Asymptote plateau. Height derivative approaches zero; perfect window for hormone floral inducing treatments.";
+            } else {
+                inspectExplanation.textContent = "Diminishing growth returns. The derivative is dropping as canvas space fills up.";
+            }
+        }
+
+        // Event Listeners for UI interaction updates
+        [sliderK, sliderR, sliderP0].forEach(slider => {
+            slider.addEventListener('input', updateUI);
+        });
+
+        // Initialize App on load execution
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
